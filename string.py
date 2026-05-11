@@ -1,4 +1,6 @@
 from sentence_transformers import SentenceTransformer, util
+import re
+
 
 model = SentenceTransformer('all-MiniLM-L6-v2')
 
@@ -14,13 +16,13 @@ def get_similarity(string1: str, string2: str) -> float:
     
     return similarity_tensor.item()
 
-if __name__ == "__main__":
-    text_a = "The cat sits outside on the porch."
-    text_b = "A feline is resting outdoors."
-    text_c = "I need to go buy some groceries."
-    
-    score_ab = get_similarity(text_a, text_b)
-    score_ac = get_similarity(text_a, text_c)
-    
-    print(f"Similarity (A & B): {score_ab:.4f}")
-    print(f"Similarity (A & C): {score_ac:.4f}")
+def get_numbers(text):
+    return set(re.findall(r'\d+', text))
+
+def numerical_overlap(str1, str2):
+    nums1 = get_numbers(str1)
+    nums2 = get_numbers(str2)
+    if not nums1 and not nums2: return 1.0 
+    intersection = nums1.intersection(nums2)
+    union = nums1.union(nums2)
+    return len(intersection) / len(union)
